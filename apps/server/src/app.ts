@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import { z } from 'zod';
 import type { Db } from './db/client.ts';
@@ -8,6 +9,7 @@ import { cancelOrder, listOrders, placeOrder, previewOrder, trackOrder } from '.
 import { HttpError } from './errors.ts';
 import { hashToken } from './auth/crypto.ts';
 import { credentialsSchema, profileSchema } from './auth/profile.ts';
+import { buildMcpServer } from './mcp/server.ts';
 import { createUser, issueToken, login, updateProfile, userFromToken } from './auth/service.ts';
 
 export function createApp(db: Db, clock = () => new Date()) {
@@ -63,6 +65,16 @@ export function createApp(db: Db, clock = () => new Date()) {
     const id = await createUser(db, profileSchema.parse(req.body), `eval-${randomUUID()}@eval.local`);
     res.json({ token: await issueToken(db, id) });
   });
+
+  // Stateless Streamable HTTP: every request is authenticated on its own.
+  app.post('/mcp', auth, async (req, res) => {
+    const server = buildMcpServer(db, user(res), clock);
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    res.on('close', () => void server.close());
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  });
+  app.all('/mcp', (_req, res) => void res.status(405).set('Allow', 'POST').end());
 
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
     if (err instanceof z.ZodError) {
