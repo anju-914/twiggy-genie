@@ -19,3 +19,14 @@ Use the returned `token` as `Authorization: Bearer <token>`. Tokens last 30 days
 ## Assumptions
 - A user's location is the centre of the restaurants in their city.
 - Unknown allergens and cities are rejected rather than ignored.
+
+## MCP server
+Endpoint: `POST /mcp` (Streamable HTTP, stateless) with the header `Authorization: Bearer <token>`.
+
+Try it with MCP Inspector:
+
+    npx @modelcontextprotocol/inspector
+
+Choose "Streamable HTTP", enter `http://localhost:4000/mcp` and add the Authorization header.
+
+Tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order, and update_cart_item for quantity changes.
