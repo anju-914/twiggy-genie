@@ -70,3 +70,5 @@ create table if not exists orders (
   items jsonb not null,
   created_at timestamptz not null default now()
 );
+
+alter table api_tokens add column if not exists expires_at timestamptz not null default now() + interval '30 days';
