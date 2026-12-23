@@ -2,12 +2,15 @@ import { randomUUID } from 'node:crypto';
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import { z } from 'zod';
 import type { Db } from './db/client.ts';
+import { addToCart, setQuantity, viewCart } from './commerce/cart.ts';
+import { menu, search } from './commerce/catalog.ts';
+import { cancelOrder, listOrders, placeOrder, previewOrder, trackOrder } from './commerce/orders.ts';
 import { HttpError } from './errors.ts';
 import { hashToken } from './auth/crypto.ts';
 import { credentialsSchema, profileSchema } from './auth/profile.ts';
 import { createUser, issueToken, login, updateProfile, userFromToken } from './auth/service.ts';
 
-export function createApp(db: Db) {
+export function createApp(db: Db, clock = () => new Date()) {
   const app = express();
   app.use(express.json({ limit: '50kb' }));
 
@@ -41,6 +44,19 @@ export function createApp(db: Db) {
   app.put('/api/me', auth, async (req, res) => {
     res.json(await updateProfile(db, res.locals.user.id, profileSchema.parse(req.body)));
   });
+
+  const user = (res: express.Response) => res.locals.user;
+  const param = (v: string | string[]) => String(v);
+  app.get('/api/restaurants', auth, async (req, res) => void res.json(await search(db, user(res), req.query, clock())));
+  app.get('/api/restaurants/:id/menu', auth, async (req, res) => void res.json(await menu(db, user(res), param(req.params.id), clock())));
+  app.get('/api/cart', auth, async (_req, res) => void res.json(await viewCart(db, user(res))));
+  app.post('/api/cart/items', auth, async (req, res) => void res.json(await addToCart(db, user(res), req.body, clock())));
+  app.put('/api/cart/items/:dishId', auth, async (req, res) => void res.json(await setQuantity(db, user(res), param(req.params.dishId), req.body)));
+  app.post('/api/orders/preview', auth, async (_req, res) => void res.json(await previewOrder(db, user(res), clock())));
+  app.post('/api/orders', auth, async (req, res) => void res.status(201).json(await placeOrder(db, user(res), req.body, clock())));
+  app.get('/api/orders', auth, async (_req, res) => void res.json(await listOrders(db, user(res))));
+  app.get('/api/orders/:id', auth, async (req, res) => void res.json(await trackOrder(db, user(res), param(req.params.id))));
+  app.post('/api/orders/:id/cancel', auth, async (req, res) => void res.json(await cancelOrder(db, user(res), param(req.params.id))));
 
   // Required by the brief: every call creates a fresh user.
   app.post('/api/eval/token', async (req, res) => {

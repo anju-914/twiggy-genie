@@ -72,3 +72,6 @@ create table if not exists orders (
 );
 
 alter table api_tokens add column if not exists expires_at timestamptz not null default now() + interval '30 days';
+
+alter table orders add column if not exists status_updated_at timestamptz not null default now();
+alter table orders add column if not exists eta_minutes integer not null default 0;
