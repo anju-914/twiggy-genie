@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Db } from '../db/client.ts';
 import { addToCart, setQuantity, viewCart } from '../commerce/cart.ts';
 import { menu, search } from '../commerce/catalog.ts';
-import { cancelOrder, placeOrder, previewOrder, trackOrder } from '../commerce/orders.ts';
+import { cancelOrder, listOrders, placeOrder, previewOrder, trackOrder } from '../commerce/orders.ts';
 import { HIGH_VALUE, type Diner } from '../commerce/rules.ts';
 
 const dish = z.object({
@@ -94,6 +94,12 @@ export function buildMcpServer(db: Db, user: Diner, clock: () => Date) {
   server.registerTool('cancel_order', {
     description: 'Cancel an order that is still PLACED or ACCEPTED.', inputSchema: { orderId: id }, outputSchema: order,
   }, ({ orderId }) => reply(() => cancelOrder(db, user, orderId)));
+
+  server.registerTool('order_history', {
+    description: 'The user\'s recent orders, newest first. Use it for "my usual" or "same as last time".',
+    inputSchema: {},
+    outputSchema: { orders: z.array(z.object(order)) },
+  }, () => reply(async () => ({ orders: await listOrders(db, user) })));
 
   return server;
 }
