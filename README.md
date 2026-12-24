@@ -1,47 +1,87 @@
 # Twiggy Genie
 
-## Run
+Food ordering for AI assistants: a commerce API, an MCP server and a web agent (Genie) that uses the same MCP tools.
+
+- Live app: https://twiggy-genie-k5zz.onrender.com
+- MCP endpoint: https://twiggy-genie-k5zz.onrender.com/mcp
+- Design: [ARCHITECTURE.md](ARCHITECTURE.md)
+
+Restaurants follow their opening hours in IST (mostly 10:00–23:00, some 18:00–02:00). Outside them, searches return little or nothing.
+
+## Test logins
+Password `twiggy-demo-123`.
+
+| Email | Profile |
+|---|---|
+| `veg@twiggy.demo` | veg, peanut allergy, Bengaluru, ₹500 |
+| `jain@twiggy.demo` | Jain, Pune, ₹600 |
+
+## Get an MCP test token
+    curl -X POST https://twiggy-genie-k5zz.onrender.com/api/eval/token -H "content-type: application/json" \
+      -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+
+Each call creates a new user. Send the token as `Authorization: Bearer <token>`. It lasts 30 days.
+
+In MCP Inspector (`npx @modelcontextprotocol/inspector`) choose Streamable HTTP, enter the MCP endpoint and add that header.
+
+Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`, plus `update_cart_item`.
+
+## Run locally
 Needs Node 22+.
 
     npm install
     npm test
-    npm run dev      # API on http://localhost:4000
+    npm run dev      # http://localhost:4000
 
-Without `DATABASE_URL` an in-process Postgres (PGlite) is used and seeded on start.
+Variables are listed in `.env.example`; export them in your shell. Without `DATABASE_URL` an in-process Postgres (PGlite) is used. Chat needs `GEMINI_API_KEY`.
 
-## Get a test token
-
-    curl -X POST http://localhost:4000/api/eval/token -H "content-type: application/json" \
-      -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
-
-Use the returned `token` as `Authorization: Bearer <token>`. Tokens last 30 days.
-
-## Assumptions
-- A user's location is the centre of the restaurants in their city.
-- Unknown allergens and cities are rejected rather than ignored.
-
-## MCP server
-Endpoint: `POST /mcp` (Streamable HTTP, stateless) with the header `Authorization: Bearer <token>`.
-
-Try it with MCP Inspector:
-
-    npx @modelcontextprotocol/inspector
-
-Choose "Streamable HTTP", enter `http://localhost:4000/mcp` and add the Authorization header.
-
-Tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order, and update_cart_item for quantity changes.
-
-## Genie chat
-Set `GEMINI_API_KEY` (see `.env.example`), then `POST /api/chat` with `{"message": "..."}` and a bearer token. The reply is a stream of server-sent events: tool calls, text, cart and stats. `POST /api/chat/reset` starts over.
-
-The model is not given `place_order`. The server places an order only when the user's own next message is a clear yes (twice above ₹2,000).
-
-## Web app
-Open `/`. Test logins (password `twiggy-demo-123`):
-- `veg@twiggy.demo`: veg, peanut allergy, Bengaluru, budget ₹500
-- `jain@twiggy.demo`: Jain, Pune, budget ₹600
+## Feature status
+| Item | Status |
+|---|---|
+| M1 Auth and profile | Done |
+| M2 Commerce API and order simulator | Done |
+| M3 MCP server | Done, checked with MCP Inspector |
+| M4 Genie agent | Done |
+| M5 Guardrails in code | Done |
+| M6 Evals | Done, 30 intents |
+| G1 Streaming and tool trace | Done |
+| G2 Preference memory | Not built |
+| G3 Live order tracking | Done (server-sent events) |
+| Bonus | Hinglish replies work in manual use but are not evaluated |
 
 ## Evals
     EVAL_URL=https://twiggy-genie-k5zz.onrender.com npm run eval
 
-Runs 30 sample intents (`EVAL_COUNT` to change) and writes `evals/results.md`.
+Latest run on the live server, 24 Dec 2026, intents 1–30 ([full report](evals/results.md)):
+
+| Metric | Value |
+|---|---|
+| Task success | 30/30 |
+| of which: correctly said the dish is not available | 3 |
+| Constraint violations | 0 |
+| Average tool calls | 3.4 |
+| Average latency per intent | 8.1 s |
+| Average model cost per intent (at list price) | $0.0022 |
+
+The first full run scored 27/30. All three failures were in the checker, not the agent: it expected a cart where the data has no matching dish. The checker now passes that only when the dataset confirms nothing is available. The agent was not changed between the two runs.
+
+The checks cover safety, confirmation and behaviour. They do not judge whether the dish matches the craving. Intents 31–40 were not run.
+
+## Assumptions
+- A user's location is the centre of the restaurants in their city. Delivery speed is 25 km/h; there is no delivery fee.
+- A confirmation id lasts 5 minutes. Orders can be cancelled while PLACED or ACCEPTED.
+- Unknown allergens and cities are rejected rather than ignored.
+
+## Known limits
+- No rate limiting on sign-up, token or chat endpoints.
+- For external MCP clients the server cannot verify that the user said yes; it only enforces the confirmation id.
+- Order placement is not wrapped in one database transaction.
+- The free hosting tier can be slow on the first request after idling.
+
+## AI usage log
+| Tool | Used for |
+|---|---|
+| Claude (chat) | Analysis of the brief, design, writing the code, tests, eval script and these documents, and debugging help |
+| Gemini 3.5 Flash-Lite | The model inside Genie |
+
+My part: repository and hosting setup (GitHub, Neon, Render, UptimeRobot), API key, manual testing in MCP Inspector and the web app, and running the evals.
