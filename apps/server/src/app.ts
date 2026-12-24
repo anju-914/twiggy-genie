@@ -3,6 +3,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import { z } from 'zod';
 import type { Db } from './db/client.ts';
+import { chat } from './agent/genie.ts';
+import { gemini, type Llm } from './agent/llm.ts';
 import { addToCart, setQuantity, viewCart } from './commerce/cart.ts';
 import { menu, search } from './commerce/catalog.ts';
 import { cancelOrder, listOrders, placeOrder, previewOrder, trackOrder } from './commerce/orders.ts';
@@ -12,7 +14,10 @@ import { credentialsSchema, profileSchema } from './auth/profile.ts';
 import { buildMcpServer } from './mcp/server.ts';
 import { createUser, issueToken, login, updateProfile, userFromToken } from './auth/service.ts';
 
-export function createApp(db: Db, clock = () => new Date()) {
+const fromEnv = () =>
+  process.env.GEMINI_API_KEY ? gemini(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL) : null;
+
+export function createApp(db: Db, clock = () => new Date(), llm: Llm | null = fromEnv()) {
   const app = express();
   app.use(express.json({ limit: '50kb' }));
 
@@ -59,6 +64,25 @@ export function createApp(db: Db, clock = () => new Date()) {
   app.get('/api/orders', auth, async (_req, res) => void res.json(await listOrders(db, user(res))));
   app.get('/api/orders/:id', auth, async (req, res) => void res.json(await trackOrder(db, user(res), param(req.params.id))));
   app.post('/api/orders/:id/cancel', auth, async (req, res) => void res.json(await cancelOrder(db, user(res), param(req.params.id))));
+
+  // Genie chat, streamed as server-sent events.
+  app.post('/api/chat', auth, async (req, res) => {
+    const { message } = z.object({ message: z.string().trim().min(1).max(500) }).parse(req.body);
+    if (!llm) throw new HttpError(503, 'Chat is not configured');
+    res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache' });
+    const emit = (event: object) => void res.write(`data: ${JSON.stringify(event)}\n\n`);
+    try {
+      await chat({ db, llm, clock }, user(res), message, emit);
+    } catch (err) {
+      console.error(err);
+      emit({ type: 'error', message: 'Genie is busy right now. Please try again in a minute.' });
+    }
+    res.end();
+  });
+  app.post('/api/chat/reset', auth, async (_req, res) => {
+    await db.query('delete from chats where user_id = $1', [user(res).id]);
+    res.status(204).end();
+  });
 
   // Required by the brief: every call creates a fresh user.
   app.post('/api/eval/token', async (req, res) => {
