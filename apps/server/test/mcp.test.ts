@@ -27,7 +27,7 @@ test('a real MCP client can order end to end', async () => {
   await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { Authorization: `Bearer ${body.token}` } } }));
 
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 9);
+  assert.equal(tools.length, 10);
   assert.ok(tools.every((t) => t.inputSchema && t.outputSchema));
 
   const call = (name: string, args: Record<string, unknown> = {}) => client.callTool({ name, arguments: args }) as Promise<any>;
@@ -41,6 +41,7 @@ test('a real MCP client can order end to end', async () => {
   const order = (await call('place_order', { confirmationId: preview.confirmationId })).structuredContent;
   assert.equal((await call('track_order', { orderId: order.orderId })).structuredContent.status, 'PLACED');
   assert.equal((await call('cancel_order', { orderId: order.orderId })).structuredContent.status, 'CANCELLED');
+  assert.equal((await call('order_history')).structuredContent.orders[0].orderId, order.orderId);
   await client.close();
 });
 

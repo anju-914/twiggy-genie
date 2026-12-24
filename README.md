@@ -24,7 +24,7 @@ Each call creates a new user. Send the token as `Authorization: Bearer <token>`.
 
 In MCP Inspector (`npx @modelcontextprotocol/inspector`) choose Streamable HTTP, enter the MCP endpoint and add that header.
 
-Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`, plus `update_cart_item`.
+Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`, plus `update_cart_item` and `order_history`.
 
 ## Run locally
 Needs Node 22+.
@@ -45,7 +45,7 @@ Variables are listed in `.env.example`; export them in your shell. Without `DATA
 | M5 Guardrails in code | Done |
 | M6 Evals | Done, 30 intents |
 | G1 Streaming and tool trace | Done |
-| G2 Preference memory | Not built |
+| G2 Preference memory | Done ("my usual" reads past orders); not covered by the evals |
 | G3 Live order tracking | Done (server-sent events) |
 | Bonus | Hinglish replies work in manual use but are not evaluated |
 
