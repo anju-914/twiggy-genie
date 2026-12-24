@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Db } from '../db/client.ts';
 import { HttpError } from '../errors.ts';
-import { clearCart, readCart, viewCart } from './cart.ts';
+import { readCart, viewCart } from './cart.ts';
 import { HIGH_VALUE, isOpen, violation, type Diner } from './rules.ts';
 
 const TTL_MS = 5 * 60_000;
@@ -57,12 +57,15 @@ export async function placeOrder(db: Db, user: Diner, input: unknown, now: Date)
 
   const { etaMinutes } = await viewCart(db, user);
   const items = rows.map((x) => ({ dishId: x.dish_id, name: x.dish, quantity: x.quantity, price: x.price }));
+  // One statement: the order is created and the cart emptied together, only if the cart is unchanged.
   const { rows: [order] } = await db.query(
-    `insert into orders (user_id, restaurant_id, total, items, eta_minutes, created_at, status_updated_at)
-     values ($1,$2,$3,$4::jsonb,$5,$6,$6) returning id`,
-    [user.id, rows[0].restaurant_id, total, JSON.stringify(items), etaMinutes, now],
+    `with c as (update carts set version = version + 1, restaurant_id = null where user_id = $1 and version = $7 returning user_id),
+          cleared as (delete from cart_items where user_id in (select user_id from c))
+     insert into orders (user_id, restaurant_id, total, items, eta_minutes, created_at, status_updated_at)
+     select user_id, $2, $3::int, $4::jsonb, $5::int, $6::timestamptz, $6::timestamptz from c returning id`,
+    [user.id, rows[0].restaurant_id, total, JSON.stringify(items), etaMinutes, now, rows[0].version],
   );
-  await clearCart(db, user);
+  if (!order) throw new HttpError(409, 'Cart changed. Preview the order again.');
   return trackOrder(db, user, order.id);
 }
 
