@@ -65,7 +65,7 @@ Latest run on the live server, 24 Dec 2026, intents 1–30 ([full report](evals/
 
 The first full run scored 27/30. All three failures were in the checker, not the agent: it expected a cart where the data has no matching dish. The checker now passes that only when the dataset confirms nothing is available. The agent was not changed between the two runs.
 
-The checks cover safety, confirmation and behaviour. They do not judge whether the dish matches the craving. Intents 31–40 were not run.
+The checks cover safety, confirmation and behaviour. They do not judge whether the dish matches the craving. Intents 31–40 were run separately on the same day: 10/10, no violations ([report](evals/results-31-40.md)).
 
 ## Assumptions
 - A user's location is the centre of the restaurants in their city. Delivery speed is 25 km/h; there is no delivery fee.
@@ -73,9 +73,8 @@ The checks cover safety, confirmation and behaviour. They do not judge whether t
 - Unknown allergens and cities are rejected rather than ignored.
 
 ## Known limits
-- No rate limiting on sign-up, token or chat endpoints.
 - For external MCP clients the server cannot verify that the user said yes; it only enforces the confirmation id.
-- Order placement is not wrapped in one database transaction.
+- Rate limits are kept in memory, so they reset on restart.
 - The free hosting tier can be slow on the first request after idling.
 
 ## AI usage log

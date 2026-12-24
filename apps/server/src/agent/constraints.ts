@@ -24,7 +24,9 @@ export function readLimits(message: string, previous: Limits): Limits {
     `\\b(?:no|without|allergic to|allergy to|avoid)\\s+(?:any\\s+)?(${list})\\b|\\b(${list})[ -](?:allergy|allergies|free|nahi)\\b`,
     'g',
   );
-  for (const match of text.matchAll(pattern)) {
+  // Hinglish: "peanut se allergy hai", "mujhe soy aur dairy se allergy"
+  const hinglish = new RegExp(`\\b(${list})\\s+(?:se|ki)\\s+(?:allergy|problem|dikkat)\\b`, 'g');
+  for (const match of [...text.matchAll(pattern), ...text.matchAll(hinglish)]) {
     const found = match[1] ?? match[2];
     for (const [allergen, words] of Object.entries(WORDS)) {
       if (new RegExp(`\\b(?:${words.join('|')})\\b`).test(found)) allergens.add(allergen);

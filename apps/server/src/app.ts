@@ -10,6 +10,7 @@ import { addToCart, setQuantity, viewCart } from './commerce/cart.ts';
 import { menu, search } from './commerce/catalog.ts';
 import { cancelOrder, listOrders, placeOrder, previewOrder, trackOrder } from './commerce/orders.ts';
 import { HttpError } from './errors.ts';
+import { rateLimit } from './limit.ts';
 import { hashToken } from './auth/crypto.ts';
 import { credentialsSchema, profileSchema } from './auth/profile.ts';
 import { buildMcpServer } from './mcp/server.ts';
@@ -20,6 +21,10 @@ const fromEnv = () =>
 
 export function createApp(db: Db, clock = () => new Date(), llm: Llm | null = fromEnv()) {
   const app = express();
+  app.set('trust proxy', 1); // behind the host's proxy, so req.ip is the caller
+  const loginLimit = rateLimit(20, (req) => req.ip);
+  const tokenLimit = rateLimit(120, (req) => req.ip);
+  const chatLimit = rateLimit(20, (_req, res) => res.locals.user.id);
   app.use(express.json({ limit: '50kb' }));
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
 
@@ -33,13 +38,13 @@ export function createApp(db: Db, clock = () => new Date(), llm: Llm | null = fr
 
   app.get('/health', (_req, res) => void res.json({ ok: true }));
 
-  app.post('/api/auth/signup', async (req, res) => {
+  app.post('/api/auth/signup', loginLimit, async (req, res) => {
     const { email, password } = credentialsSchema.parse(req.body);
     const id = await createUser(db, profileSchema.parse(req.body), email, password);
     res.status(201).json({ token: await issueToken(db, id) });
   });
 
-  app.post('/api/auth/login', async (req, res) => {
+  app.post('/api/auth/login', loginLimit, async (req, res) => {
     const { email, password } = credentialsSchema.parse(req.body);
     res.json({ token: await login(db, email, password) });
   });
@@ -82,7 +87,7 @@ export function createApp(db: Db, clock = () => new Date(), llm: Llm | null = fr
   app.post('/api/orders/:id/cancel', auth, async (req, res) => void res.json(await cancelOrder(db, user(res), param(req.params.id))));
 
   // Genie chat, streamed as server-sent events.
-  app.post('/api/chat', auth, async (req, res) => {
+  app.post('/api/chat', auth, chatLimit, async (req, res) => {
     const { message } = z.object({ message: z.string().trim().min(1).max(500) }).parse(req.body);
     if (!llm) throw new HttpError(503, 'Chat is not configured');
     res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache' });
@@ -101,7 +106,7 @@ export function createApp(db: Db, clock = () => new Date(), llm: Llm | null = fr
   });
 
   // Required by the brief: every call creates a fresh user.
-  app.post('/api/eval/token', async (req, res) => {
+  app.post('/api/eval/token', tokenLimit, async (req, res) => {
     const id = await createUser(db, profileSchema.parse(req.body), `eval-${randomUUID()}@eval.local`);
     res.json({ token: await issueToken(db, id) });
   });

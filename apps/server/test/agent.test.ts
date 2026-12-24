@@ -76,6 +76,7 @@ test('reading limits and yes', () => {
   assert.deepEqual(readLimits('I am allergic to soy and nuts, I am vegetarian', { allergens: [] }), { diet: 'veg', allergens: ['tree_nut', 'soy'] });
   assert.deepEqual(readLimits('non-veg egg biryani please', { allergens: [] }), { diet: undefined, allergens: [] });
   assert.deepEqual(readLimits('peanut aur dairy nahi', { allergens: [] }).allergens, ['peanut', 'dairy']);
+  assert.deepEqual(readLimits('mujhe peanut se allergy hai', { allergens: [] }).allergens, ['peanut']);
   assert.ok(isYes('haan kar do'));
   assert.ok(!isYes('yes make it two'));
   assert.ok(!isYes('no'));
