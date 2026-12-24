@@ -40,3 +40,8 @@ The model is not given `place_order`. The server places an order only when the u
 Open `/`. Test logins (password `twiggy-demo-123`):
 - `veg@twiggy.demo`: veg, peanut allergy, Bengaluru, budget ₹500
 - `jain@twiggy.demo`: Jain, Pune, budget ₹600
+
+## Evals
+    EVAL_URL=https://twiggy-genie-k5zz.onrender.com npm run eval
+
+Runs 30 sample intents (`EVAL_COUNT` to change) and writes `evals/results.md`.
