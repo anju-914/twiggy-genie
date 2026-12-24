@@ -122,6 +122,7 @@ export async function chat(deps: { db: Db; llm: Llm; clock: () => Date }, profil
           responses.push({ functionResponse: { id, name, response: res.data } });
         }
         state.history.push({ role: 'user', parts: responses });
+        if (preview) break; // code writes the summary, so the model is not asked again
       }
       if (preview) {
         state.pending = { confirmationId: preview.confirmationId, total: preview.total, askedTwice: false };
