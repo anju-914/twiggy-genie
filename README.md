@@ -35,3 +35,8 @@ Tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, plac
 Set `GEMINI_API_KEY` (see `.env.example`), then `POST /api/chat` with `{"message": "..."}` and a bearer token. The reply is a stream of server-sent events: tool calls, text, cart and stats. `POST /api/chat/reset` starts over.
 
 The model is not given `place_order`. The server places an order only when the user's own next message is a clear yes (twice above ₹2,000).
+
+## Web app
+Open `/`. Test logins (password `twiggy-demo-123`):
+- `veg@twiggy.demo`: veg, peanut allergy, Bengaluru, budget ₹500
+- `jain@twiggy.demo`: Jain, Pune, budget ₹600
