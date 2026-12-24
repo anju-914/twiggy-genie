@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+:root{color-scheme:light dark;--line:#8884;--accent:#e4572e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif}
+header{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+header b{flex:1;color:var(--accent);font-size:18px}
+button,input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+button{cursor:pointer}button.main{background:var(--accent);color:#fff;border:0}
+select option{background:Canvas;color:CanvasText}
+.card{max-width:380px;margin:24px auto;padding:16px;display:grid;gap:8px}
+#app{display:grid;grid-template-columns:1fr 300px;height:calc(100vh - 58px)}
+#chat{display:flex;flex-direction:column;min-height:0}
+#log{flex:1;overflow:auto;padding:16px}
+.msg{white-space:pre-wrap;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;max-width:85%;width:fit-content}
+.me{margin-left:auto;border-color:var(--accent)}
+details{font-size:13px;opacity:.8}pre{white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto}
+#send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}#send input{flex:1;min-width:0}
+aside{border-left:1px solid var(--line);padding:16px;overflow:auto}
+[hidden]{display:none!important}
+@media(max-width:700px){#app{grid-template-columns:1fr;height:auto}#log{height:60vh}aside{border-left:0}}
+</style>
+</head>
+<body>
+<header><b>Twiggy Genie</b>
+<button id="edit" hidden>Profile</button><button id="reset" hidden>New chat</button><button id="out" hidden>Log out</button></header>
+
+<form id="auth" class="card">
+  <div id="creds" style="display:grid;gap:8px">
+    <input name="email" type="email" placeholder="Email" value="veg@twiggy.demo">
+    <input name="password" type="password" placeholder="Password (8+ characters)" value="twiggy-demo-123">
+    <button class="main" value="login">Log in</button>
+  </div>
+  <details id="more"><summary>New here? Sign up</summary></details>
+  <div id="profile" style="display:grid;gap:8px" hidden>
+    <select name="city"><option>Bengaluru<option>Chennai<option>Delhi<option>Hyderabad<option>Mumbai<option>Pune</select>
+    <select name="diet"><option>veg<option>jain<option>eggetarian<option>nonveg</select>
+    <input name="allergens" placeholder="Allergies, e.g. peanut, dairy">
+    <input name="address" placeholder="Delivery address">
+    <input name="budget" type="number" min="1" value="500" aria-label="Default budget">
+    <button class="main" value="signup" id="save">Sign up</button>
+  </div>
+  <div id="error" role="alert"></div>
+</form>
+
+<main id="app" hidden>
+  <section id="chat">
+    <div id="log"></div>
+    <form id="send"><input id="text" maxlength="500" placeholder="Order something spicy under ₹300…" autocomplete="off"><button class="main">Send</button></form>
+  </section>
+  <aside><h3>Cart</h3><div id="cart">Empty</div><h3>Orders</h3><div id="orders"></div></aside>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let token = sessionStorage.getItem('token'), editing = false, busy = false;
+const watched = new Set();
+
+// All text goes in through textContent, so data can never run as HTML.
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+const scroll = () => { $('log').scrollTop = $('log').scrollHeight; };
+
+async function api(path, body, method = body ? 'POST' : 'GET') {
+  const res = await fetch('/api' + path, {
+    method, body: body && JSON.stringify(body),
+    headers: { 'content-type': 'application/json', ...(token && { authorization: 'Bearer ' + token }) },
+  });
+  if (res.status === 401 && token) logout();
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Request failed');
+  return res;
+}
+async function events(res, handle) {
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    const lines = (buffer + value).split('\n\n');
+    buffer = lines.pop();
+    for (const line of lines) if (line.startsWith('data:')) handle(JSON.parse(line.slice(5)));
+  }
+}
+
+function showCart(cart) {
+  const box = $('cart');
+  box.replaceChildren();
+  if (!cart.items.length) return void (box.textContent = 'Empty');
+  add(box, 'div', cart.restaurant);
+  for (const i of cart.items) add(box, 'div', `${i.quantity} × ${i.name}: ₹${i.lineTotal}`);
+  add(box, 'strong', `Total ₹${cart.total} · ${cart.etaMinutes} min`);
+}
+
+async function watch(order) {
+  if (watched.has(order.orderId)) return;
+  watched.add(order.orderId);
+  const row = add($('orders'), 'div', '', 'msg');
+  const label = add(row, 'div');
+  const cancel = add(row, 'button', 'Cancel');
+  cancel.onclick = () => api(`/orders/${order.orderId}/cancel`, {}).catch((e) => alert(e.message));
+  let last;
+  const show = (o) => {
+    label.textContent = `${o.restaurant} · ₹${o.total}\n${o.status}`;
+    cancel.hidden = !['PLACED', 'ACCEPTED'].includes(o.status);
+    if (last && last !== o.status) { add($('log'), 'div', `Order from ${o.restaurant}: ${o.status}`, 'msg'); scroll(); }
+    last = o.status;
+  };
+  show(order);
+  if (!['DELIVERED', 'CANCELLED'].includes(order.status)) {
+    await events(await api(`/orders/${order.orderId}/stream`), show).catch(() => {});
+  }
+}
+const loadOrders = async () => (await (await api('/orders')).json()).slice(0, 5).reverse().forEach(watch);
+
+async function ask(message) {
+  if (busy || !message) return;
+  busy = true;
+  add($('log'), 'div', message, 'msg me');
+  let bubble, trace;
+  try {
+    await events(await api('/chat', { message }), (e) => {
+      if (e.type === 'tool_call') {
+        trace = add($('log'), 'details');
+        add(trace, 'summary', `🔧 ${e.name} …`);
+        add(trace, 'pre', JSON.stringify(e.args));
+        bubble = null;
+      } else if (e.type === 'tool_result') {
+        trace.firstChild.textContent = `${e.ok ? '✓' : '✗'} ${e.name}`;
+        add(trace, 'pre', JSON.stringify(e.result));
+        if (e.ok && e.name === 'place_order') watch(e.result);
+      } else if (e.type === 'text') {
+        bubble ||= add($('log'), 'div', '', 'msg');
+        bubble.textContent += e.delta;
+        if (bubble.textContent.includes('Reply "yes"') && !bubble.nextSibling) {
+          const yes = add($('log'), 'button', 'Yes, place it', 'main');
+          yes.onclick = () => { yes.remove(); ask('yes'); };
+        }
+      } else if (e.type === 'cart') showCart(e.cart);
+      else if (e.type === 'error') add($('log'), 'div', e.message, 'msg');
+      scroll();
+    });
+  } catch (err) { add($('log'), 'div', err.message, 'msg'); }
+  busy = false;
+}
+
+async function start() {
+  $('auth').hidden = true;
+  $('app').hidden = false;
+  for (const id of ['edit', 'reset', 'out']) $(id).hidden = false;
+  showCart(await (await api('/cart')).json());
+  await loadOrders();
+}
+function logout() { sessionStorage.clear(); location.reload(); }
+
+$('more').ontoggle = () => { if (!editing) $('profile').hidden = !$('more').open; };
+$('auth').onsubmit = async (event) => {
+  event.preventDefault();
+  const f = Object.fromEntries(new FormData(event.target));
+  const profile = { ...f, budget: Number(f.budget), allergens: f.allergens.split(',').map((a) => a.trim()).filter(Boolean) };
+  $('error').textContent = '';
+  try {
+    if (editing) { await api('/me', profile, 'PUT'); return location.reload(); }
+    const signup = event.submitter?.value === 'signup';
+    token = (await (await api(signup ? '/auth/signup' : '/auth/login', signup ? profile : f)).json()).token;
+    sessionStorage.setItem('token', token);
+    await start();
+  } catch (err) { $('error').textContent = err.message; }
+};
+$('edit').onclick = async () => {
+  const me = await (await api('/me')).json();
+  editing = true;
+  for (const key of ['city', 'diet', 'address', 'budget']) $('auth').elements[key].value = me[key] ?? '';
+  $('auth').elements.allergens.value = me.allergens.join(', ');
+  $('creds').hidden = $('more').hidden = $('app').hidden = true;
+  $('auth').hidden = $('profile').hidden = false;
+  $('save').textContent = 'Save profile';
+};
+$('send').onsubmit = (e) => { e.preventDefault(); const m = $('text').value.trim(); if (!busy) { $('text').value = ''; ask(m); } };
+$('reset').onclick = async () => { await api('/chat/reset', {}); $('log').replaceChildren(); };
+$('out').onclick = async () => { await api('/auth/logout', {}).catch(() => {}); logout(); };
+if (token) start();
+</script>
+</body>
+</html>

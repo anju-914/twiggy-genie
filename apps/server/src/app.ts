@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import { z } from 'zod';
@@ -20,6 +21,7 @@ const fromEnv = () =>
 export function createApp(db: Db, clock = () => new Date(), llm: Llm | null = fromEnv()) {
   const app = express();
   app.use(express.json({ limit: '50kb' }));
+  app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
 
   const bearer = (header?: string) => header?.match(/^Bearer (\S+)$/i)?.[1] ?? '';
   const auth: RequestHandler = async (req, res, next) => {
@@ -63,6 +65,20 @@ export function createApp(db: Db, clock = () => new Date(), llm: Llm | null = fr
   app.post('/api/orders', auth, async (req, res) => void res.status(201).json(await placeOrder(db, user(res), req.body, clock())));
   app.get('/api/orders', auth, async (_req, res) => void res.json(await listOrders(db, user(res))));
   app.get('/api/orders/:id', auth, async (req, res) => void res.json(await trackOrder(db, user(res), param(req.params.id))));
+  // Pushes each status change to the page until the order is finished.
+  app.get('/api/orders/:id/stream', auth, async (req, res) => {
+    let order: any = await trackOrder(db, user(res), param(req.params.id));
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+    let last = '';
+    while (!res.destroyed) {
+      if (order.status !== last) res.write(`data: ${JSON.stringify(order)}\n\n`);
+      last = order.status;
+      if (last === 'DELIVERED' || last === 'CANCELLED') break;
+      await new Promise((r) => setTimeout(r, 2000));
+      order = await trackOrder(db, user(res), order.orderId);
+    }
+    res.end();
+  });
   app.post('/api/orders/:id/cancel', auth, async (req, res) => void res.json(await cancelOrder(db, user(res), param(req.params.id))));
 
   // Genie chat, streamed as server-sent events.
