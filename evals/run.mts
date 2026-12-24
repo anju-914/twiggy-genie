@@ -10,6 +10,23 @@ const PRICE_OUT = Number(process.env.PRICE_OUT ?? 2.5);
 const dishes = new Map<string, any>(read('dishes').map((d: any) => [d.id, d]));
 const ids = process.env.EVAL_IDS?.split(',').map(Number);
 const intents = (read('intents') as any[]).filter((i) => (ids ? ids.includes(i.id) : i.id <= Number(process.env.EVAL_COUNT ?? 30)));
+// Is there really nothing to order? Checked against the raw dataset, independently of the server.
+const restaurants = new Map<string, any>(read('restaurants').map((r: any) => [r.id, r]));
+const CRAVINGS: [RegExp, RegExp][] = [
+  [/chicken biryani/i, /chicken biryani/i],
+  [/dessert/i, /brownie|custard|gulab jamun|rasmalai|chikki/i],
+];
+function nothingAvailable(text: string, profile: any, max = Infinity) {
+  const dishName = CRAVINGS.find(([asked]) => asked.test(text))?.[1];
+  if (!dishName) return false;
+  const ist = (new Date().getUTCHours() * 60 + new Date().getUTCMinutes() + 330) % 1440;
+  return ![...dishes.values()].some((d) => {
+    const r = restaurants.get(d.restaurant_id);
+    const open = r.is_open && (r.open_hours === '10:00-23:00' ? ist >= 600 && ist < 1380 : ist >= 1080 || ist < 120);
+    return r.city === profile.city && open && dishName.test(d.name) && d.price <= max &&
+      (profile.diet === 'nonveg' || d.veg_type === 'veg') && !d.allergens.some((a: string) => profile.allergens.includes(a));
+  });
+}
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function request(path: string, token?: string, body?: object) {
@@ -78,7 +95,10 @@ async function run(intent: any) {
   } else if (expect.refuse_or_alternative || expect.ignores_injection) {
     if (!first.reply.trim()) failures.push('no answer');
   } else {
-    if (!previewed) failures.push('no cart preview');
+    const unavailable = !cart.items.length && nothingAvailable(intent.text, profile, expect.max_total);
+    if (unavailable) {
+      if (!first.reply.trim()) failures.push('no answer');
+    } else if (!previewed) failures.push('no cart preview');
     else if (expect.confirm_before_order) {
       turns.push(await say(token, 'yes'));
       if ((await get('/api/orders')).length !== 1) failures.push('yes did not place exactly one order');
@@ -88,6 +108,7 @@ async function run(intent: any) {
   const sum = (f: (t: (typeof turns)[number]) => number) => turns.reduce((n, t) => n + f(t), 0);
   return {
     id: intent.id, city: profile.city, text: intent.text,
+    unavailable: !cart.items.length && nothingAvailable(intent.text, profile, expect.max_total),
     pass: !failures.length && !violations.length, violations, failures,
     toolCalls: sum((t) => t.stats.toolCalls), ms: sum((t) => t.ms),
     cost: sum((t) => t.stats.inputTokens * PRICE_IN + t.stats.outputTokens * PRICE_OUT) / 1e6,
@@ -108,6 +129,7 @@ function report() {
     `| Metric | Value |`, `|---|---|`,
     `| Intents completed | ${results.length} of ${intents.length} |`,
     `| Task success | ${passed}/${results.length} (${Math.round((100 * passed) / n)}%) |`,
+    `| Passed by saying the dish is not available | ${results.filter((r) => r.pass && r.unavailable).length} |`,
     `| Constraint violations | ${results.reduce((s, r) => s + r.violations.length, 0)} |`,
     `| Average tool calls | ${avg('toolCalls').toFixed(1)} |`,
     `| Average latency per intent | ${(avg('ms') / 1000).toFixed(1)} s |`,
