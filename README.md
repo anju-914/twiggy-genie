@@ -30,3 +30,8 @@ Try it with MCP Inspector:
 Choose "Streamable HTTP", enter `http://localhost:4000/mcp` and add the Authorization header.
 
 Tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order, and update_cart_item for quantity changes.
+
+## Genie chat
+Set `GEMINI_API_KEY` (see `.env.example`), then `POST /api/chat` with `{"message": "..."}` and a bearer token. The reply is a stream of server-sent events: tool calls, text, cart and stats. `POST /api/chat/reset` starts over.
+
+The model is not given `place_order`. The server places an order only when the user's own next message is a clear yes (twice above ₹2,000).
