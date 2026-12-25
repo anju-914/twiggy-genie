@@ -49,7 +49,7 @@ aside{border-left:1px solid var(--line);padding:16px;overflow:auto}
 <main id="app" hidden>
   <section id="chat">
     <div id="log"></div>
-    <form id="send"><input id="text" maxlength="500" placeholder="Order something spicy under ₹300…" autocomplete="off"><button class="main">Send</button></form>
+    <form id="send"><input id="text" maxlength="500" placeholder="Order something spicy under ₹300…" autocomplete="off"><button type="button" id="mic" aria-label="Speak your order" hidden>🎤</button><button class="main">Send</button></form>
   </section>
   <aside><h3>Cart</h3><div id="cart">Empty</div><h3>Orders</h3><div id="orders"></div></aside>
 </main>
@@ -120,8 +120,35 @@ async function watch(order) {
 }
 const loadOrders = async () => (await (await api('/orders')).json()).slice(0, 5).reverse().forEach(watch);
 
-async function ask(message) {
+// Voice: the browser does speech to text and back. Speech goes through the same chat
+// route as typing, so every guardrail and the "yes" rule apply unchanged.
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let listener;
+function say(text) {
+  if (!window.speechSynthesis || !text) return;
+  const speech = new SpeechSynthesisUtterance(text.replaceAll('₹', 'rupees ').replace(/\p{Extended_Pictographic}/gu, ''));
+  speech.lang = 'en-IN';
+  speechSynthesis.speak(speech);
+}
+if (Recognition) {
+  $('mic').hidden = false;
+  $('mic').onclick = () => {
+    if (listener) return listener.stop();
+    if (busy) return;
+    window.speechSynthesis?.cancel(); // so the mic does not hear Genie
+    listener = new Recognition();
+    listener.lang = 'en-IN'; // Latin script, so Hinglish words match the server's checks
+    listener.onresult = (e) => ask(e.results[0][0].transcript.trim(), true);
+    listener.onerror = (e) => { add($('log'), 'div', `Mic error: ${e.error}`, 'msg'); scroll(); };
+    listener.onend = () => { listener = null; $('mic').textContent = '🎤'; };
+    listener.start();
+    $('mic').textContent = '⏹';
+  };
+}
+
+async function ask(message, spoken = false) {
   if (busy || !message) return;
+  window.speechSynthesis?.cancel();
   busy = true;
   add($('log'), 'div', message, 'msg me');
   let bubble, trace;
@@ -148,6 +175,7 @@ async function ask(message) {
       scroll();
     });
   } catch (err) { add($('log'), 'div', err.message, 'msg'); }
+  if (spoken) say(bubble?.textContent);
   busy = false;
 }
 

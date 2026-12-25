@@ -84,3 +84,6 @@ The checks cover safety, confirmation and behaviour. They do not judge whether t
 | Gemini 3.5 Flash-Lite | The model inside Genie |
 
 My part: repository and hosting setup (GitHub, Neon, Render, UptimeRobot), API key, manual testing in MCP Inspector and the web app, and running the evals.
+
+## Voice ordering
+Tap the mic in the chat, speak (English or Hinglish), and Genie reads its reply aloud. Uses the browser's Web Speech API, so it needs a browser that supports it (such as Chrome) and mic permission.
