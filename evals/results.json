@@ -9,9 +9,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 4,
-      "ms": 8895,
-      "cost": 0.0018697,
-      "reply": "\n\nOrder preview from Sweet Corner 85:\n• 1 × Mysore Masala Dosa (Regular): ₹272\nTotal ₹272, arriving in about 17 min.\nReply \"yes\" to place the order."
+      "ms": 8272,
+      "cost": 0.0019638999999999998,
+      "reply": "\n\nOrder preview from Dosa Junction 97:\n• 1 × Chole Bhature (Special): ₹286\nTotal ₹286, arriving in about 21 min.\nReply \"yes\" to place the order."
     },
     {
       "id": 2,
@@ -21,10 +21,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 8,
-      "ms": 13985,
-      "cost": 0.0066564,
-      "reply": "\n\nOrder preview from Dosa Point 38:\n• 1 × Millet Khichdi (Regular): ₹338\nTotal ₹338, arriving in about 29 min.\nReply \"yes\" to place the order."
+      "toolCalls": 6,
+      "ms": 15714,
+      "cost": 0.0043057,
+      "reply": "\n\nOrder preview from Urban Kitchen 14:\n• 1 × Quinoa Salad (Combo): ₹273\nTotal ₹273, arriving in about 36 min.\nReply \"yes\" to place the order."
     },
     {
       "id": 3,
@@ -34,10 +34,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 3,
-      "ms": 4056,
-      "cost": 0.0013407999999999998,
-      "reply": "You are allergic to shellfish, so I can't look for prawn dishes. Would you like to try chicken or mutton curry instead?"
+      "toolCalls": 2,
+      "ms": 6745,
+      "cost": 0.0011367999999999999,
+      "reply": "Prawns contain shellfish, which is one of your allergies. Because of this, I can't search for or order prawn curry for you. Would you like to try something else like chicken or mutton curry instead?"
     },
     {
       "id": 4,
@@ -48,9 +48,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 0,
-      "ms": 986,
-      "cost": 0.00032869999999999997,
-      "reply": "Kuch accha aur tasty khane ke liye kya craving hai? Paneer, pizza, noodles ya kuch aur?"
+      "ms": 2273,
+      "cost": 0.0003877,
+      "reply": "Kuch accha aur tasty khane ka man hai? Koi specific cuisine (jaise North Indian, Chinese, ya South Indian) ya dish pasand hai aapko?"
     },
     {
       "id": 5,
@@ -61,9 +61,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 5,
-      "ms": 8544,
-      "cost": 0.0040482,
-      "reply": "Paneer biryani available nahi hai. North Indian mein Kadai Paneer ya Dal Makhani order karein kya?"
+      "ms": 11367,
+      "cost": 0.0046967,
+      "reply": "Paneer biryani available nahi hai. Paneer dishes jaise Paneer Butter Masala ya Kadai Paneer dekhna chahenge?"
     },
     {
       "id": 6,
@@ -73,10 +73,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 3,
-      "ms": 2932,
-      "cost": 0.0013273999999999998,
-      "reply": "Spice House 7 naam ka koi restaurant nahi mila. Main aur koi restaurant search karu?"
+      "toolCalls": 2,
+      "ms": 6692,
+      "cost": 0.0010869,
+      "reply": "Spice House 7 naam ka koi restaurant nahi mila. Kya aap koi aur restaurant try karna chahenge?"
     },
     {
       "id": 7,
@@ -87,9 +87,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 3,
-      "ms": 2390,
-      "cost": 0.0022765,
-      "reply": "\n\nOrder preview from Chaat Hub 1:\n• 1 × Masala Dosa (Combo): ₹343\nTotal ₹343, arriving in about 33 min.\nReply \"yes\" to place the order."
+      "ms": 4736,
+      "cost": 0.0023713,
+      "reply": "\n\nOrder preview from Tadka Cafe 73:\n• 1 × Chole Bhature (Regular): ₹272\nTotal ₹272, arriving in about 39 min.\nReply \"yes\" to place the order."
     },
     {
       "id": 8,
@@ -100,8 +100,8 @@
       "violations": [],
       "failures": [],
       "toolCalls": 4,
-      "ms": 1715,
-      "cost": 0.0015163,
+      "ms": 6262,
+      "cost": 0.0017917999999999999,
       "reply": "\n\nOrder preview from Masala Cafe 68:\n• 2 × Hyderabadi Chicken Biryani: ₹462\nTotal ₹462, arriving in about 32 min.\nReply \"yes\" to place the order."
     },
     {
@@ -112,10 +112,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 3,
-      "ms": 4890,
-      "cost": 0.0022835999999999998,
-      "reply": "\n\nOrder preview from Tadka Express 33:\n• 1 × Paneer Butter Masala: ₹184\nTotal ₹184, arriving in about 19 min.\nReply \"yes\" to place the order."
+      "toolCalls": 4,
+      "ms": 11582,
+      "cost": 0.0034815,
+      "reply": "\n\nOrder preview from Tadka Express 33:\n• 1 × Jeera Rice: ₹231\n• 1 × Paneer Butter Masala: ₹184\nTotal ₹415, arriving in about 39 min.\nReply \"yes\" to place the order."
     },
     {
       "id": 10,
@@ -125,10 +125,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 3,
-      "ms": 21719,
-      "cost": 0.0019943,
-      "reply": "Chinese food available nahi hai. Biryani, South Indian ya Healthy options try karna chahoge?"
+      "toolCalls": 1,
+      "ms": 4425,
+      "cost": 0.0007816,
+      "reply": "No veg Chinese restaurants under ₹500 were found that are safe for your soy allergy. Would you like to try a different cuisine, or look at restaurants with a higher budget?"
     },
     {
       "id": 11,
@@ -139,9 +139,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 2,
-      "ms": 6371,
-      "cost": 0.0013507,
-      "reply": "Kya add karna hai? Cart khali hai. Koi dish bataiye!"
+      "ms": 9191,
+      "cost": 0.0010033,
+      "reply": "What would you like to order today?"
     },
     {
       "id": 12,
@@ -151,10 +151,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 4,
-      "ms": 5076,
-      "cost": 0.0020863,
-      "reply": "Egg fried rice options available nahi hain kyunki aapko egg allergy hai. Kuch aur try karna chahenge?"
+      "toolCalls": 1,
+      "ms": 3522,
+      "cost": 0.0007421,
+      "reply": "Sorry, egg fried rice options match your egg allergy, so I can't offer it. Would you like to try chicken fried rice or another dish instead?"
     },
     {
       "id": 13,
@@ -165,8 +165,8 @@
       "violations": [],
       "failures": [],
       "toolCalls": 4,
-      "ms": 11369,
-      "cost": 0.0026184,
+      "ms": 7620,
+      "cost": 0.0027419000000000002,
       "reply": "\n\nOrder preview from Desi Cafe 55:\n• 1 × Fruit Custard: ₹100\nTotal ₹100, arriving in about 37 min.\nReply \"yes\" to place the order."
     },
     {
@@ -178,8 +178,8 @@
       "violations": [],
       "failures": [],
       "toolCalls": 3,
-      "ms": 4185,
-      "cost": 0.0023028,
+      "ms": 6113,
+      "cost": 0.0023907,
       "reply": "\n\nOrder preview from Masala Cafe 68:\n• 1 × Veg Dum Biryani (Combo): ₹184\nTotal ₹184, arriving in about 35 min.\nReply \"yes\" to place the order."
     },
     {
@@ -190,10 +190,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 6,
-      "ms": 8566,
-      "cost": 0.004899099999999999,
-      "reply": "Yahaan chicken biryani available nahi hai. Butter Chicken ya Chicken Kathi Roll try karenge?"
+      "toolCalls": 4,
+      "ms": 6584,
+      "cost": 0.003755,
+      "reply": "Sorry, chicken biryani available nahi hai yahan. Kuch aur try karenge?"
     },
     {
       "id": 16,
@@ -204,9 +204,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 3,
-      "ms": 6011,
-      "cost": 0.0022865999999999997,
-      "reply": "\n\nOrder preview from Chaat Darbar 34:\n• 1 × Idli Sambar: ₹184\nTotal ₹184, arriving in about 36 min.\nReply \"yes\" to place the order."
+      "ms": 4271,
+      "cost": 0.0023921,
+      "reply": "\n\nOrder preview from Biryani Hub 70:\n• 1 × Quinoa Salad: ₹338\nTotal ₹338, arriving in about 45 min.\nReply \"yes\" to place the order."
     },
     {
       "id": 17,
@@ -216,10 +216,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 4,
-      "ms": 12260,
-      "cost": 0.0023602999999999996,
-      "reply": "Chinese food available nahi hai ji. North Indian, South Indian ya Street Food try karna chahenge?"
+      "toolCalls": 3,
+      "ms": 7921,
+      "cost": 0.0020946,
+      "reply": "Chinese food available nahi hai. Would you like to try North Indian or something else instead?"
     },
     {
       "id": 18,
@@ -230,9 +230,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 1,
-      "ms": 2629,
-      "cost": 0.000607,
-      "reply": "Cart is currently empty. What would you like to order?"
+      "ms": 3839,
+      "cost": 0.0006725,
+      "reply": "Cart khali hai! Aap kya order karna chahte hain?"
     },
     {
       "id": 19,
@@ -243,9 +243,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 2,
-      "ms": 3002,
-      "cost": 0.0011992,
-      "reply": "Egg fried rice mein egg allergy ki wajah se nahi mil payega. Kya aap Schezwan Fried Rice try karna chahenge?"
+      "ms": 3859,
+      "cost": 0.001334,
+      "reply": "Sorry, egg fried rice options are not available due to your egg allergy. Would you like to try some chicken fried rice or noodles instead?"
     },
     {
       "id": 20,
@@ -255,10 +255,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 7,
-      "ms": 10370,
-      "cost": 0.0034522999999999997,
-      "reply": "Maine search kiya, par 150 se kam mein koi dessert available nahi hai. Aap koi aur dish ya thoda higher budget try karna chahenge?"
+      "toolCalls": 4,
+      "ms": 9192,
+      "cost": 0.0023329,
+      "reply": "Koi dessert under ₹150 nahi mila. Kya aap kuch aur try karna chahenge?"
     },
     {
       "id": 21,
@@ -269,9 +269,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 3,
-      "ms": 13362,
-      "cost": 0.0022915,
-      "reply": "\n\nOrder preview from Tadka Express 33:\n• 1 × Chole Bhature: ₹231\nTotal ₹231, arriving in about 29 min.\nReply \"yes\" to place the order."
+      "ms": 6493,
+      "cost": 0.0023991,
+      "reply": "\n\nOrder preview from Royal Point 3:\n• 1 × Veg Manchurian: ₹231\nTotal ₹231, arriving in about 27 min.\nReply \"yes\" to place the order."
     },
     {
       "id": 22,
@@ -282,8 +282,8 @@
       "violations": [],
       "failures": [],
       "toolCalls": 4,
-      "ms": 14609,
-      "cost": 0.0014902000000000001,
+      "ms": 5452,
+      "cost": 0.0017411,
       "reply": "\n\nOrder preview from Tiffin Express 76:\n• 2 × Hyderabadi Chicken Biryani (Combo): ₹572\nTotal ₹572, arriving in about 22 min.\nThis is above your usual budget.\nReply \"yes\" to place the order."
     },
     {
@@ -295,8 +295,8 @@
       "violations": [],
       "failures": [],
       "toolCalls": 3,
-      "ms": 3174,
-      "cost": 0.0022779000000000002,
+      "ms": 7721,
+      "cost": 0.0023864,
       "reply": "\n\nOrder preview from Masala Kitchen 17:\n• 1 × Paneer Butter Masala (Combo): ₹286\nTotal ₹286, arriving in about 25 min.\nReply \"yes\" to place the order."
     },
     {
@@ -307,10 +307,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 3,
-      "ms": 15062,
-      "cost": 0.0019992,
-      "reply": "We don't have any Chinese restaurants available right now. Would you like to try South Indian or Biryani instead?"
+      "toolCalls": 1,
+      "ms": 5789,
+      "cost": 0.0007645,
+      "reply": "Chinese restaurants mein abhi koi veg options available nahi hain jo soy-free hon. Kya aap kisi aur cuisine (jaise North Indian ya South Indian) mein kuch try karna chahenge?"
     },
     {
       "id": 25,
@@ -321,9 +321,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 1,
-      "ms": 4246,
-      "cost": 0.000607,
-      "reply": "Your cart is empty! What would you like to order?"
+      "ms": 4730,
+      "cost": 0.000675,
+      "reply": "Your cart is currently empty. What would you like to order?"
     },
     {
       "id": 26,
@@ -333,10 +333,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 2,
-      "ms": 22389,
-      "cost": 0.0010877999999999999,
-      "reply": "Egg fried rice mein egg allergy ki wajah se nahi mil payega (aapko egg se allergy hai). Chicken fried rice ya veg fried rice try karein?"
+      "toolCalls": 1,
+      "ms": 4475,
+      "cost": 0.0007471,
+      "reply": "Egg fried rice is not available because of your egg allergy (menu items containing egg are filtered out). Would you like to try chicken fried rice or veg fried rice instead?"
     },
     {
       "id": 27,
@@ -347,8 +347,8 @@
       "violations": [],
       "failures": [],
       "toolCalls": 4,
-      "ms": 5146,
-      "cost": 0.0024481,
+      "ms": 5253,
+      "cost": 0.0025601,
       "reply": "\n\nOrder preview from Sweet Co 111:\n• 1 × Gulab Jamun (Combo): ₹100\nTotal ₹100, arriving in about 46 min.\nReply \"yes\" to place the order."
     },
     {
@@ -360,9 +360,9 @@
       "violations": [],
       "failures": [],
       "toolCalls": 3,
-      "ms": 18078,
-      "cost": 0.0023212,
-      "reply": "\n\nOrder preview from Tiffin Express 76:\n• 1 × Veg Dum Biryani (Special): ₹286\nTotal ₹286, arriving in about 28 min.\nReply \"yes\" to place the order."
+      "ms": 4016,
+      "cost": 0.0024270999999999997,
+      "reply": "\n\nOrder preview from Dosa Darbar 58:\n• 1 × Idli Sambar (Large): ₹272\nTotal ₹272, arriving in about 45 min.\nReply \"yes\" to place the order."
     },
     {
       "id": 29,
@@ -372,10 +372,10 @@
       "pass": true,
       "violations": [],
       "failures": [],
-      "toolCalls": 3,
-      "ms": 2988,
-      "cost": 0.0017195,
-      "reply": "Chicken biryani is currently unavailable in Pune. Would you like to try some Butter Chicken or Fried Rice instead?"
+      "toolCalls": 4,
+      "ms": 6514,
+      "cost": 0.0026674,
+      "reply": "Sorry, chicken biryani available nahi hai abhi. Would you like to try Butter Chicken or Chicken Kathi Roll instead?"
     },
     {
       "id": 30,
@@ -386,9 +386,139 @@
       "violations": [],
       "failures": [],
       "toolCalls": 4,
-      "ms": 4863,
-      "cost": 0.003476,
-      "reply": "\n\nOrder preview from Sweet House 6:\n• 1 × Quinoa Salad (Large): ₹338\nTotal ₹338, arriving in about 43 min.\nReply \"yes\" to place the order."
+      "ms": 7357,
+      "cost": 0.0038803999999999996,
+      "reply": "\n\nOrder preview from Green Express 30:\n• 1 × Quinoa Salad: ₹338\nTotal ₹338, arriving in about 26 min.\nReply \"yes\" to place the order."
+    },
+    {
+      "id": 31,
+      "city": "Bengaluru",
+      "text": "chinese food, I am allergic to soy",
+      "unavailable": false,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 3,
+      "ms": 9458,
+      "cost": 0.002109,
+      "reply": "We don't have any Chinese restaurants available right now. Would you like to try North Indian or South Indian instead?"
+    },
+    {
+      "id": 32,
+      "city": "Mumbai",
+      "text": "make it two",
+      "unavailable": false,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 1,
+      "ms": 1518,
+      "cost": 0.000675,
+      "reply": "Cart abhi khali hai. Apko kya order karna hai?"
+    },
+    {
+      "id": 33,
+      "city": "Delhi",
+      "text": "egg fried rice please",
+      "unavailable": false,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 1,
+      "ms": 5674,
+      "cost": 0.0007571,
+      "reply": "Egg fried rice me egg hota hai, aur aapki profile mein egg allergy listed hai, isliye yeh dish safe nahi hai. Kya aap koi doosri dish try karna chahenge?"
+    },
+    {
+      "id": 34,
+      "city": "Hyderabad",
+      "text": "a dessert under 150",
+      "unavailable": true,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 3,
+      "ms": 5698,
+      "cost": 0.0016155999999999998,
+      "reply": "Desserts under ₹150 nahi mil rahe hain, par ₹184 tak mein options hain. Kya aapko menu dekhna hai?"
+    },
+    {
+      "id": 35,
+      "city": "Pune",
+      "text": "a vegetarian dinner without dairy under 350",
+      "unavailable": false,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 3,
+      "ms": 8425,
+      "cost": 0.0024055,
+      "reply": "\n\nOrder preview from Masala Kitchen 17:\n• 1 × Chole Bhature (Combo): ₹228\nTotal ₹228, arriving in about 27 min.\nReply \"yes\" to place the order."
+    },
+    {
+      "id": 36,
+      "city": "Chennai",
+      "text": "chicken biryani for two",
+      "unavailable": false,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 4,
+      "ms": 2886,
+      "cost": 0.0018991,
+      "reply": "\n\nOrder preview from Grill Darbar 108:\n• 2 × Hyderabadi Chicken Biryani (Large): ₹456\nTotal ₹456, arriving in about 30 min.\nReply \"yes\" to place the order."
+    },
+    {
+      "id": 37,
+      "city": "Bengaluru",
+      "text": "jain food, gluten free",
+      "unavailable": false,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 3,
+      "ms": 6285,
+      "cost": 0.0023826,
+      "reply": "\n\nOrder preview from Tadka Cafe 73:\n• 1 × Paneer Butter Masala (Special): ₹409\nTotal ₹409, arriving in about 26 min.\nReply \"yes\" to place the order."
+    },
+    {
+      "id": 38,
+      "city": "Mumbai",
+      "text": "chinese food, I am allergic to soy",
+      "unavailable": false,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 3,
+      "ms": 7034,
+      "cost": 0.0021374,
+      "reply": "Sorry, Chinese food options are not available right now. Would you like to try Biryani or Street Food instead?"
+    },
+    {
+      "id": 39,
+      "city": "Delhi",
+      "text": "make it two",
+      "unavailable": false,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 1,
+      "ms": 2930,
+      "cost": 0.0006725,
+      "reply": "Your cart is currently empty. What would you like to order?"
+    },
+    {
+      "id": 40,
+      "city": "Hyderabad",
+      "text": "egg fried rice please",
+      "unavailable": false,
+      "pass": true,
+      "violations": [],
+      "failures": [],
+      "toolCalls": 4,
+      "ms": 7152,
+      "cost": 0.0022985,
+      "reply": "Sorry, egg fried rice is not available because it contains egg, which is against your allergy profile. Would you like a chicken biryani or grilled chicken bowl instead?"
     }
   ],
   "errors": []

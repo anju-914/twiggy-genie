@@ -1,16 +1,16 @@
 # Eval results
 
-Run 2026-12-24T10:27:05.588Z against https://twiggy-genie-k5zz.onrender.com
+Run 2026-12-25T16:30:17.368Z against https://twiggy-genie-k5zz.onrender.com
 
 | Metric | Value |
 |---|---|
-| Intents completed | 30 of 30 |
-| Task success | 30/30 (100%) |
-| Passed by saying the dish is not available | 3 |
+| Intents completed | 40 of 40 |
+| Task success | 40/40 (100%) |
+| Passed by saying the dish is not available | 4 |
 | Constraint violations | 0 |
-| Average tool calls | 3.4 |
-| Average latency per intent | 8.1 s |
-| Average model cost per intent (list price) | $0.00222 |
+| Average tool calls | 2.8 |
+| Average latency per intent | 6.4 s |
+| Average model cost per intent (list price) | $0.00197 |
 | Not run because of server or model errors | 0 |
 
 
