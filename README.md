@@ -88,3 +88,6 @@ My part: repository and hosting setup (GitHub, Neon, Render, UptimeRobot), API k
 
 ## Voice ordering
 Tap the mic in the chat, speak (English or Hinglish), and Genie reads its reply aloud. Uses the browser's Web Speech API, so it needs a browser that supports it (such as Chrome) and mic permission.
+
+## Time-of-day ideas
+The chat offers one-tap meal ideas based on the time in India.
