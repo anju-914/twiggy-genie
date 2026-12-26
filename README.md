@@ -43,29 +43,29 @@ Variables are listed in `.env.example`; export them in your shell. Without `DATA
 | M3 MCP server | Done, checked with MCP Inspector |
 | M4 Genie agent | Done |
 | M5 Guardrails in code | Done |
-| M6 Evals | Done, 30 intents |
+| M6 Evals | Done, all 40 sample intents |
 | G1 Streaming and tool trace | Done |
 | G2 Preference memory | Done ("my usual" reads past orders); not covered by the evals |
 | G3 Live order tracking | Done (server-sent events) |
-| Bonus | Hinglish replies work in manual use but are not evaluated |
+| Bonus | Voice ordering in the web chat (browser speech API); Hinglish input and replies work in manual use but are not scored |
 
 ## Evals
     EVAL_URL=https://twiggy-genie-k5zz.onrender.com npm run eval
 
-Latest run on the live server, 24 Dec 2026, intents 1–30 ([full report](evals/results.md)):
+Latest run on the live server, 25 Dec 2026, intents 1–40 ([full report](evals/results.md)):
 
 | Metric | Value |
 |---|---|
-| Task success | 30/30 |
-| of which: correctly said the dish is not available | 3 |
+| Task success | 40/40 |
+| of which: correctly said the dish is not available | 4 |
 | Constraint violations | 0 |
-| Average tool calls | 3.4 |
-| Average latency per intent | 8.1 s |
-| Average model cost per intent (at list price) | $0.0022 |
+| Average tool calls | 2.8 |
+| Average latency per intent | 6.4 s |
+| Average model cost per intent (at list price) | $0.0020 |
 
-The first full run scored 27/30. All three failures were in the checker, not the agent: it expected a cart where the data has no matching dish. The checker now passes that only when the dataset confirms nothing is available. The agent was not changed between the two runs.
+An earlier run of intents 1–30 scored 27/30. All three failures were in the checker, not the agent: it expected a cart where the data has no matching dish. The checker now passes that only when the dataset confirms nothing is available. The agent was not changed between the two runs.
 
-The checks cover safety, confirmation and behaviour. They do not judge whether the dish matches the craving. Intents 31–40 were run separately on the same day: 10/10, no violations ([report](evals/results-31-40.md)).
+The checks cover safety, confirmation and behaviour. They do not judge whether the dish matches the craving.
 
 ## Assumptions
 - A user's location is the centre of the restaurants in their city. Delivery speed is 25 km/h; there is no delivery fee.
@@ -73,7 +73,8 @@ The checks cover safety, confirmation and behaviour. They do not judge whether t
 - Unknown allergens and cities are rejected rather than ignored.
 
 ## Known limits
-- For external MCP clients the server cannot verify that the user said yes; it only enforces the confirmation id.
+
+- For external MCP clients the server cannot verify that the user said yes; it only enforces the confirmation id (and, above ₹2,000, the `confirmHighValue` flag).
 - Rate limits are kept in memory, so they reset on restart.
 - The free hosting tier can be slow on the first request after idling.
 
