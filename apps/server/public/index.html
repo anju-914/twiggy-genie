@@ -179,12 +179,25 @@ async function ask(message, spoken = false) {
   busy = false;
 }
 
+// Suggestions for the time of day in India, where the restaurants are.
+function suggest() {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kolkata' }).format(new Date()));
+  const [meal, ideas] = hour >= 5 && hour < 12 ? ['Breakfast', ['a light breakfast under 200', 'something sweet under 150']]
+    : hour >= 12 && hour < 16 ? ['Lunch', ['a filling lunch under 300', 'biryani for lunch']]
+    : hour >= 16 && hour < 19 ? ['Snack time', ['a quick snack under 200', 'something spicy in 30 minutes']]
+    : hour >= 19 && hour < 23 ? ['Dinner', ['dinner under 400', 'something spicy under 300']]
+    : ['Late night', ['something that is open now', 'a quick bite under 250']];
+  const box = add($('log'), 'div', `${meal} ideas:`, 'msg');
+  for (const idea of ideas) add(box, 'button', idea).onclick = () => ask(idea);
+}
+
 async function start() {
   $('auth').hidden = true;
   $('app').hidden = false;
   for (const id of ['edit', 'reset', 'out']) $(id).hidden = false;
   showCart(await (await api('/cart')).json());
   await loadOrders();
+  suggest();
 }
 function logout() { sessionStorage.clear(); location.reload(); }
 
@@ -212,7 +225,7 @@ $('edit').onclick = async () => {
   $('save').textContent = 'Save profile';
 };
 $('send').onsubmit = (e) => { e.preventDefault(); const m = $('text').value.trim(); if (!busy) { $('text').value = ''; ask(m); } };
-$('reset').onclick = async () => { await api('/chat/reset', {}); $('log').replaceChildren(); };
+$('reset').onclick = async () => { await api('/chat/reset', {}); $('log').replaceChildren(); suggest(); };
 $('out').onclick = async () => { await api('/auth/logout', {}).catch(() => {}); logout(); };
 if (token) start();
 </script>
